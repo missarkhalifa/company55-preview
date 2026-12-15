@@ -1,9 +1,10 @@
 (function () {
   const COPY = {
     "graphite-wrist": {
-      eyebrow: "Carl’s Paracord",
-      title: "Graphite, at the table.",
-      body: "A quiet object in everyday light.",
+      eyebrow: "Selected work",
+      title: "Carl’s Paracord.",
+      body: "A study in photographic depth — tilt the phone, or move the cursor, and the frame shifts in space.",
+      hero: true,
     },
     "azul-studio": {
       eyebrow: "Azul 550",
@@ -27,6 +28,17 @@
     return new URL(rel, window.location.href).toString();
   }
 
+  function isTouchDevice() {
+    return (
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+      navigator.maxTouchPoints > 0
+    );
+  }
+
+  function supportsDeviceOrientation() {
+    return typeof window.DeviceOrientationEvent !== "undefined";
+  }
+
   const state = {
     scenes: [],
     motion: null,
@@ -45,29 +57,38 @@
         for (const entry of entries) {
           const rec = state.scenes.find((s) => s.section === entry.target);
           if (!rec || !rec.scene) continue;
-          if (entry.isIntersecting && entry.intersectionRatio > 0.35) {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.2) {
             rec.scene.start();
           } else {
             rec.scene.stop();
-            // keep last frame visible
           }
         }
       },
-      { threshold: [0, 0.35, 0.6] }
+      { threshold: [0, 0.2, 0.5] }
     );
     for (const s of state.scenes) io.observe(s.section);
   }
 
-  function wireGyroButton(btn) {
+  function setupGyroControl() {
+    const btn = document.getElementById("spatial-toggle");
+    if (!btn) return;
+
+    const show = isTouchDevice() && supportsDeviceOrientation();
+    if (!show) {
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+
     btn.addEventListener("click", async () => {
       try {
         if (state.gyroOn) {
-          // Recalibrate
           state.motion.baseline.beta = null;
           state.motion.baseline.gamma = null;
           btn.textContent = "Recalibrated";
+          btn.classList.add("is-on");
           setTimeout(() => {
-            btn.textContent = "Spatial view on";
+            btn.textContent = "Spatial on";
           }, 900);
           return;
         }
@@ -78,9 +99,10 @@
         }
         state.gyroOn = true;
         btn.setAttribute("aria-pressed", "true");
-        btn.textContent = "Spatial view on";
+        btn.classList.add("is-on");
+        btn.textContent = "Spatial on";
       } catch (err) {
-        btn.textContent = "Permission denied";
+        btn.textContent = "Unavailable";
         console.warn("gyro", err);
       }
     });
@@ -95,22 +117,24 @@
 
     const base = assetUrl("./");
     const root = document.getElementById("case");
+    // Hero first: Graphite lifestyle full-bleed with title
     const preferred = ["graphite-wrist", "azul-studio", "colonel-wrist", "giftbox-campaign"];
     const byId = Object.fromEntries(manifest.images.map((i) => [i.id, i]));
     const images = preferred.map((id) => byId[id]).filter(Boolean);
 
     state.motion = new MotionController();
     state.motion.onChange(syncTilt);
+    setupGyroControl();
 
     for (const img of images) {
       const copy = COPY[img.id] || { eyebrow: img.id, title: img.id, body: "" };
       const section = document.createElement("section");
-      section.className = "spatial";
+      section.className = "spatial" + (copy.hero ? " spatial--hero" : "");
       section.dataset.id = img.id;
+      if (copy.hero) section.id = "top";
       section.innerHTML = `
         <canvas aria-hidden="true"></canvas>
-        <button type="button" class="gyro-control" aria-pressed="false">Enable spatial view</button>
-        <div class="spatial-caption">
+        <div class="spatial-caption${copy.hero ? " spatial-caption--hero" : ""}">
           <span class="eyebrow">${copy.eyebrow}</span>
           <h2>${copy.title}</h2>
           <p>${copy.body}</p>
@@ -119,18 +143,15 @@
       root.appendChild(section);
 
       const canvas = section.querySelector("canvas");
-      const scene = new SpatialScene(canvas, img);
+      const scene = new SpatialScene(canvas, img, { overscan: 1.12 });
       await scene.load(base);
       state.motion.bindMouse(section);
-      wireGyroButton(section.querySelector(".gyro-control"));
-      state.scenes.push({ section, scene, id: img.id });
+      state.scenes.push({ section, scene, id: img.id, hero: !!copy.hero });
     }
 
     setupObserver();
-    // Start first visible
     if (state.scenes[0]) state.scenes[0].scene.start();
 
-    // Debug hook for Playwright / verification
     window.__SPATIAL__ = {
       manifest,
       getScenes: () =>

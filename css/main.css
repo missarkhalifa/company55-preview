@@ -22,7 +22,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--ink);
   font-family: var(--font);
   font-weight: 400;
   line-height: 1.45;
@@ -52,7 +52,7 @@ button {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 1px solid var(--ink);
+  outline: 1px solid #fff;
   outline-offset: 3px;
 }
 
@@ -71,8 +71,7 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.site-header a,
-.site-header button {
+.site-header a {
   pointer-events: auto;
 }
 
@@ -98,46 +97,37 @@ a:focus-visible {
   text-transform: uppercase;
 }
 
-.intro {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 18px calc(28px + var(--safe-bottom));
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.intro-kicker {
-  font-size: 11px;
-  letter-spacing: 0.14em;
+/* Single fixed spatial control — only revealed on touch + DeviceOrientation */
+.spatial-toggle {
+  position: fixed;
+  z-index: 45;
+  top: calc(48px + var(--safe-top));
+  right: 18px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  opacity: 0.55;
-  margin-bottom: 18px;
+  color: #f7f5ef;
+  border-bottom: 1px solid rgba(247, 245, 239, 0.45);
+  padding: 6px 0 2px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  mix-blend-mode: difference;
 }
 
-.intro h1 {
-  margin: 0;
-  max-width: 11ch;
-  font-size: clamp(42px, 12vw, 92px);
-  font-weight: 500;
-  letter-spacing: -0.07em;
-  line-height: 0.92;
+.spatial-toggle[hidden] {
+  display: none !important;
 }
 
-.intro p {
-  margin: 22px 0 0;
-  max-width: 28ch;
-  font-size: 15px;
-  line-height: 1.5;
-  color: rgba(243, 241, 235, 0.72);
+.spatial-toggle.is-on {
+  opacity: 0.45;
+  border-bottom-color: transparent;
 }
 
 .spatial {
   position: relative;
   height: 100svh;
+  width: 100%;
   overflow: hidden;
-  background: #111;
+  background: #0c0c0b;
   isolation: isolate;
   touch-action: none;
 }
@@ -148,6 +138,12 @@ a:focus-visible {
   width: 100%;
   height: 100%;
   display: block;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.spatial canvas.is-ready {
+  opacity: 1;
 }
 
 .spatial-caption {
@@ -159,7 +155,11 @@ a:focus-visible {
   color: #f7f5ef;
   text-shadow: 0 1px 18px rgba(0, 0, 0, 0.35);
   pointer-events: none;
-  max-width: 26ch;
+  max-width: 28ch;
+}
+
+.spatial-caption--hero {
+  max-width: 16ch;
 }
 
 .spatial-caption .eyebrow {
@@ -168,7 +168,7 @@ a:focus-visible {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.7;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .spatial-caption h2 {
@@ -179,37 +179,33 @@ a:focus-visible {
   line-height: 0.95;
 }
 
+.spatial-caption--hero h2 {
+  font-size: clamp(42px, 12vw, 92px);
+  letter-spacing: -0.07em;
+  line-height: 0.92;
+  max-width: 11ch;
+}
+
 .spatial-caption p {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: 13px;
   line-height: 1.45;
   opacity: 0.82;
   max-width: 28ch;
 }
 
-.gyro-control {
-  position: absolute;
-  top: calc(58px + var(--safe-top));
-  right: 18px;
-  z-index: 6;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #f7f5ef;
-  border-bottom: 1px solid rgba(247, 245, 239, 0.45);
-  padding-bottom: 2px;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
-}
-
-.gyro-control[aria-pressed="true"] {
-  opacity: 0.55;
-  border-bottom-color: transparent;
+.spatial-caption--hero p {
+  font-size: 15px;
+  max-width: 28ch;
+  color: rgba(247, 245, 239, 0.78);
 }
 
 .case-note,
 .contact {
   padding: 64px 18px calc(48px + var(--safe-bottom));
   max-width: 720px;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .case-note h2,
@@ -242,15 +238,22 @@ a:focus-visible {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mute);
+  background: var(--paper);
 }
 
 @media (min-width: 900px) {
-  .site-header {
+  .site-header,
+  .spatial-toggle {
     padding-left: 32px;
     padding-right: 32px;
   }
 
-  .intro,
+  .spatial-toggle {
+    right: 32px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .spatial-caption,
   .case-note,
   .contact,
@@ -259,21 +262,21 @@ a:focus-visible {
     padding-right: 32px;
   }
 
-  .gyro-control {
-    right: 32px;
-  }
-
-  .intro h1 {
-    max-width: 14ch;
-  }
-
   .spatial-caption {
     max-width: 36ch;
+  }
+
+  .spatial-caption--hero {
+    max-width: 18ch;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .spatial canvas {
+    transition: none;
   }
 }
