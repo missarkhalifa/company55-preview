@@ -80,7 +80,45 @@
     }
     btn.hidden = false;
 
+    const enable = async (silent) => {
+      if (state.gyroOn || state.gyroPending) return;
+      state.gyroPending = true;
+      try {
+        if (state.motion.needsPermission()) {
+          await state.motion.requestPermission();
+        } else {
+          state.motion.enableDirect();
+        }
+        state.gyroOn = true;
+        btn.setAttribute("aria-pressed", "true");
+        btn.classList.add("is-on");
+        btn.textContent = "Spatial on";
+        setTimeout(() => {
+          if (!state.motion.lastEventAt) btn.textContent = "No motion data";
+        }, 2000);
+      } catch (err) {
+        if (silent) {
+          // e.g. tap that ended a scroll isn't a valid gesture; try next tap
+          document.addEventListener("touchend", firstTap, true);
+          return;
+        }
+        btn.textContent = "Motion access denied";
+        console.warn("gyro", err);
+      } finally {
+        state.gyroPending = false;
+      }
+    };
+    // First tap anywhere (a real user gesture) asks for motion access,
+    // so tilt works even without finding the button.
+    const firstTap = (e) => {
+      if (e.target === btn) return;
+      document.removeEventListener("touchend", firstTap, true);
+      enable(true);
+    };
+    document.addEventListener("touchend", firstTap, true);
+
     btn.addEventListener("click", async () => {
+      if (!state.gyroOn) return enable();
       try {
         if (state.gyroOn) {
           state.motion.baseline.beta = null;

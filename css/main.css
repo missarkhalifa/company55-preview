@@ -129,7 +129,7 @@ a:focus-visible {
   overflow: hidden;
   background: #0c0c0b;
   isolation: isolate;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .spatial canvas {

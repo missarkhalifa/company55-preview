@@ -42,6 +42,7 @@
     _onOrient(e) {
       if (!this.enabled) return;
       if (e.beta == null || e.gamma == null) return;
+      this.lastEventAt = Date.now();
       if (this.baseline.beta == null) this.calibrate(e.beta, e.gamma);
       // beta: front-back (-180..180), gamma: left-right (-90..90)
       const dBeta = (e.beta - this.baseline.beta) / 28;
@@ -93,6 +94,7 @@
       el.addEventListener(
         "pointermove",
         (e) => {
+          if (e.pointerType === "touch") return; // touch = scroll; phones use tilt
           if (this.mode === "gyro" && this.enabled) return;
           const r = el.getBoundingClientRect();
           const x = ((e.clientX - r.left) / r.width) * 2 - 1;
