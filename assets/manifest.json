@@ -1,0 +1,44 @@
+{
+  "depth_model": "depth-anything/Depth-Anything-V2-Small-hf",
+  "mask_model": "rembg/birefnet-general",
+  "work_max": 1600,
+  "torch": "2.15.0+cpu",
+  "images": [
+    {
+      "id": "azul-studio",
+      "photo": "assets/photos/azul-studio.jpg",
+      "depth": "assets/depth/azul-studio-depth.png",
+      "mask": "assets/masks/azul-studio-mask.png",
+      "background": "assets/bg/azul-studio-bg.jpg",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "id": "colonel-wrist",
+      "photo": "assets/photos/colonel-wrist.jpg",
+      "depth": "assets/depth/colonel-wrist-depth.png",
+      "mask": "assets/masks/colonel-wrist-mask.png",
+      "background": "assets/bg/colonel-wrist-bg.jpg",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "id": "giftbox-campaign",
+      "photo": "assets/photos/giftbox-campaign.jpg",
+      "depth": "assets/depth/giftbox-campaign-depth.png",
+      "mask": "assets/masks/giftbox-campaign-mask.png",
+      "background": "assets/bg/giftbox-campaign-bg.jpg",
+      "width": 1600,
+      "height": 1600
+    },
+    {
+      "id": "graphite-wrist",
+      "photo": "assets/photos/graphite-wrist.jpg",
+      "depth": "assets/depth/graphite-wrist-depth.png",
+      "mask": "assets/masks/graphite-wrist-mask.png",
+      "background": "assets/bg/graphite-wrist-bg.jpg",
+      "width": 1600,
+      "height": 1600
+    }
+  ]
+}
